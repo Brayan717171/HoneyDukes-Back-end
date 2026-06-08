@@ -7,31 +7,34 @@ info:
 servers:
   - url: "http://localhost:3000"
 
+tags:
+  - name: "Produto"
+    description: "Acesso somente leitura"
+  - name: "Admin"
+    description: "Acesso completo"
+
 paths:
+
+  # ── ROTAS DO USUÁRIO COMUM (somente GET) ────────────────────
+
   /produtos:
     get:
-      summary: "Listar Produtos"
+      tags: ["Produto"]
+      summary: "Listar todos os produtos"
       responses:
         "200":
           description: "OK"
-        "404":
-          descripition: Invalid input  
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produto"
 
-    post:
-      summary: "Criar usuário"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UsuarioInput"
-      responses:
-        "201":
-          description: "Criado"
-
-  /usuarios/{id}:
+  /produtos/{id}:
     get:
-      summary: "Buscar por ID"
+      tags: ["Produto"]
+      summary: "Buscar produto por ID"
       parameters:
         - name: id
           in: path
@@ -41,11 +44,67 @@ paths:
       responses:
         "200":
           description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+        "404":
+          description: "Não encontrado"
+
+  # ── ROTAS DO ADMIN (CRUD completo) ──────────────────────────
+
+  /admin/produtos:
+    get:
+      tags: ["Admin"]
+      summary: "Listar todos os produtos"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produto"
+
+    post:
+      tags: ["Admin"]
+      summary: "Criar produto"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProdutoInput"
+      responses:
+        "201":
+          description: "Criado"
+        "400":
+          description: "Dados inválidos"
+
+  /admin/produtos/{id}:
+    get:
+      tags: ["Admin"]
+      summary: "Buscar produto por ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
         "404":
           description: "Não encontrado"
 
     put:
-      summary: "Atualizar usuário"
+      tags: ["Admin"]
+      summary: "Atualizar produto"
       parameters:
         - name: id
           in: path
@@ -57,13 +116,16 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UsuarioInput"
+              $ref: "#/components/schemas/ProdutoInput"
       responses:
         "200":
           description: "Atualizado"
+        "404":
+          description: "Não encontrado"
 
     delete:
-      summary: "Deletar usuário"
+      tags: ["Admin"]
+      summary: "Deletar produto"
       parameters:
         - name: id
           in: path
@@ -73,18 +135,51 @@ paths:
       responses:
         "200":
           description: "Deletado"
+        "404":
+          description: "Não encontrado"
 
 components:
   schemas:
-    UsuarioInput:
+
+    Produto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Notebook Dell"
+        descricao:
+          type: string
+          example: "notebook-dell"
+        categoria:
+          type: string
+          enum: [eletronico, roupa, alimento]
+          example: "eletronico"
+        criado_em:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+
+    ProdutoInput:
       type: object
       required:
         - nome
-        - email
+        - descricao
+        - preco
+        - categoria
       properties:
         nome:
           type: string
-          example: "João Silva"
-        email:
+          example: "Notebook Dell"
+        descricao:
           type: string
-          example: "joao@email.com"
+          example: "notebook-dell"
+        preco:
+          type: string
+          example: "preco123"
+        categoria:
+          type: string
+          enum: [eletronico, roupa, alimento]
+          example: "eletronico"
