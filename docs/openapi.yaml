@@ -1,0 +1,90 @@
+openapi: "3.0.3"
+
+info:
+  title: "Minha API"
+  version: "1.0.0"
+
+servers:
+  - url: "http://localhost:3000"
+
+paths:
+  /produtos:
+    get:
+      summary: "Listar Produtos"
+      responses:
+        "200":
+          description: "OK"
+        "404":
+          descripition: Invalid input  
+
+    post:
+      summary: "Criar usuário"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsuarioInput"
+      responses:
+        "201":
+          description: "Criado"
+
+  /usuarios/{id}:
+    get:
+      summary: "Buscar por ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "OK"
+        "404":
+          description: "Não encontrado"
+
+    put:
+      summary: "Atualizar usuário"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsuarioInput"
+      responses:
+        "200":
+          description: "Atualizado"
+
+    delete:
+      summary: "Deletar usuário"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Deletado"
+
+components:
+  schemas:
+    UsuarioInput:
+      type: object
+      required:
+        - nome
+        - email
+      properties:
+        nome:
+          type: string
+          example: "João Silva"
+        email:
+          type: string
+          example: "joao@email.com"
