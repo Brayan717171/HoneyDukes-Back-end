@@ -1,7 +1,7 @@
 openapi: "3.0.3"
 
 info:
-  title: "Minha API"
+  title: "Produtos API"
   version: "1.0.0"
 
 servers:
@@ -10,13 +10,21 @@ servers:
 tags:
   - name: "Produto"
     description: "Acesso somente leitura"
+  - name: "Categoria"
+    description: "Acesso somente leitura"
+  - name: "Sabor"
+    description: "Acesso somente leitura"
+  - name: "Ingrediente"
+    description: "Acesso somente leitura"
+  - name: "Tamanho"
+    description: "Acesso somente leitura"
+  - name: "TipoProduto"
+    description: "Acesso somente leitura"
   - name: "Admin"
     description: "Acesso completo"
 
 paths:
-
-  # ── ROTAS DO USUÁRIO COMUM (somente GET) ────────────────────
-
+#Tudo que o usuario podera ver
   /produtos:
     get:
       tags: ["Produto"]
@@ -27,9 +35,50 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Produto"
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Suco de Laranja"
+                    descricao: "Suco natural feito com laranjas frescas"
+                    quantidade_estoque: 100
+                    imagem_url: "https://cdn.exemplo.com/suco-laranja.jpg"
+                    unidade_produto: "unidade"
+                    id_tamanho: 2
+                    id_tipo_produto: 1
+                    quantidade_sabores: 3
+        "404":
+          description: "Nenhum dado encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
 
   /produtos/{id}:
     get:
@@ -47,11 +96,354 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Produto"
+                $ref: "#/components/schemas/SuccessDetailResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  id: 1
+                  nome: "Suco de Laranja"
+                  descricao: "Suco natural feito com laranjas frescas"
+                  quantidade_estoque: 100
+                  imagem_url: "https://cdn.exemplo.com/suco-laranja.jpg"
+                  unidade_produto: "unidade"
+                  id_tamanho: 2
+                  id_tipo_produto: 1
+                  quantidade_sabores: 3
+                  categorias: []
+                  sabores: []
+                  ingredientes: []
         "404":
-          description: "Não encontrado"
+          description: "Produto não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
 
-  # ── ROTAS DO ADMIN (CRUD completo) ──────────────────────────
+  /categorias:
+    get:
+      tags: ["Categoria"]
+      summary: "Listar todas as categorias"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Bebidas Naturais"
+                    descricao: "Bebidas feitas com ingredientes naturais"
+        "404":
+          description: "Nenhuma categoria encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /categorias/{id}:
+    get:
+      tags: ["Categoria"]
+      summary: "Buscar categoria por ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDetailResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  id: 1
+                  nome: "Bebidas Naturais"
+                  descricao: "Bebidas feitas com ingredientes naturais"
+        "404":
+          description: "Categoria não encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /sabores:
+    get:
+      tags: ["Sabor"]
+      summary: "Listar todos os sabores"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Morango"
+        "404":
+          description: "Nenhum sabor encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /ingredientes:
+    get:
+      tags: ["Ingrediente"]
+      summary: "Listar todos os ingredientes"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Açúcar"
+                    descricao: "Açúcar refinado"
+                    alerta_alergenico: "Pode conter traços de amendoim"
+        "404":
+          description: "Nenhum ingrediente encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /tamanhos:
+    get:
+      tags: ["Tamanho"]
+      summary: "Listar todos os tamanhos"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    tamanho: "M"
+                    medida: "350ml"
+                    preco: 12.50
+        "404":
+          description: "Nenhum tamanho encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /tipos-produto:
+    get:
+      tags: ["TipoProduto"]
+      summary: "Listar todos os tipos de produto"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    tipo: "Bebida"
+        "404":
+          description: "Nenhum tipo encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+#--------------------------------------------
 
   /admin/produtos:
     get:
@@ -63,9 +455,50 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Produto"
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Suco de Laranja"
+                    descricao: "Suco natural feito com laranjas frescas"
+                    quantidade_estoque: 100
+                    imagem_url: "https://cdn.exemplo.com/suco-laranja.jpg"
+                    unidade_produto: "unidade"
+                    id_tamanho: 2
+                    id_tipo_produto: 1
+                    quantidade_sabores: 3
+        "404":
+          description: "Nenhum produto encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
 
     post:
       tags: ["Admin"]
@@ -78,9 +511,64 @@ paths:
               $ref: "#/components/schemas/ProdutoInput"
       responses:
         "201":
-          description: "Criado"
+          description: "Produto criado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "201-warning":
+          description: "Criado com avisos (alguns dados apresentaram problemas)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreatedWarning"
+              example:
+                status: true
+                status_code: 201
+                message: "Os dados principais foram inseridos com sucesso, porém alguns dados apresentaram problemas"
         "400":
-          description: "Dados inválidos"
+          description: "Dados inválidos na requisição"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller ou na Modelagem"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              examples:
+                controler:
+                  summary: "Erro na Controller"
+                  value:
+                    status: false
+                    status_code: 500
+                    message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+                model:
+                  summary: "Erro na Modelagem de Dados"
+                  value:
+                    status: false
+                    status_code: 500
+                    message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA MODELAGEM DE DADOS]!"
 
   /admin/produtos/{id}:
     get:
@@ -98,9 +586,53 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Produto"
+                $ref: "#/components/schemas/SuccessDetailResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  id: 1
+                  nome: "Suco de Laranja"
+                  descricao: "Suco natural feito com laranjas frescas"
+                  quantidade_estoque: 100
+                  imagem_url: "https://cdn.exemplo.com/suco-laranja.jpg"
+                  unidade_produto: "unidade"
+                  id_tamanho: 2
+                  id_tipo_produto: 1
+                  quantidade_sabores: 3
+                  categorias: []
+                  sabores: []
+                  ingredientes: []
         "404":
-          description: "Não encontrado"
+          description: "Produto não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
 
     put:
       tags: ["Admin"]
@@ -119,9 +651,64 @@ paths:
               $ref: "#/components/schemas/ProdutoInput"
       responses:
         "200":
-          description: "Atualizado"
+          description: "Produto atualizado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessUpdated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro atualizado com sucesso!"
+        "400":
+          description: "Dados inválidos na requisição"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
         "404":
-          description: "Não encontrado"
+          description: "Produto não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              examples:
+                controler:
+                  summary: "Erro na Controller"
+                  value:
+                    status: false
+                    status_code: 500
+                    message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+                model:
+                  summary: "Erro na Modelagem de Dados"
+                  value:
+                    status: false
+                    status_code: 500
+                    message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA MODELAGEM DE DADOS]!"
 
     delete:
       tags: ["Admin"]
@@ -134,12 +721,1698 @@ paths:
             type: integer
       responses:
         "200":
-          description: "Deletado"
+          description: "Produto deletado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
         "404":
-          description: "Não encontrado"
+          description: "Produto não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
 
+  /admin/produtos/{id}/sabores:
+    post:
+      tags: ["Admin"]
+      summary: "Associar sabor ao produto"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_sabor]
+              properties:
+                id_sabor:
+                  type: integer
+                  example: 1
+      responses:
+        "201":
+          description: "Sabor associado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Produto ou sabor não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/produtos/{id}/sabores/{id_sabor}:
+    delete:
+      tags: ["Admin"]
+      summary: "Remover sabor do produto"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id_sabor
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Sabor removido com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Produto ou sabor não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/produtos/{id}/ingredientes:
+    post:
+      tags: ["Admin"]
+      summary: "Associar ingrediente ao produto"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_ingredientes]
+              properties:
+                id_ingredientes:
+                  type: integer
+                  example: 1
+      responses:
+        "201":
+          description: "Ingrediente associado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Produto ou ingrediente não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/produtos/{id}/ingredientes/{id_ingrediente}:
+    delete:
+      tags: ["Admin"]
+      summary: "Remover ingrediente do produto"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: id_ingrediente
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Ingrediente removido com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Produto ou ingrediente não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/categorias:
+    get:
+      tags: ["Admin"]
+      summary: "Listar todas as categorias"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Bebidas Naturais"
+                    descricao: "Bebidas feitas com ingredientes naturais"
+        "404":
+          description: "Nenhuma categoria encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    post:
+      tags: ["Admin"]
+      summary: "Criar categoria"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoriaInput"
+      responses:
+        "201":
+          description: "Categoria criada com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/categorias/{id}:
+    put:
+      tags: ["Admin"]
+      summary: "Atualizar categoria"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoriaInput"
+      responses:
+        "200":
+          description: "Categoria atualizada com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessUpdated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro atualizado com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Categoria não encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    delete:
+      tags: ["Admin"]
+      summary: "Deletar categoria"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Categoria deletada com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Categoria não encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/sabores:
+    get:
+      tags: ["Admin"]
+      summary: "Listar todos os sabores"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Morango"
+        "404":
+          description: "Nenhum sabor encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    post:
+      tags: ["Admin"]
+      summary: "Criar sabor"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaborInput"
+      responses:
+        "201":
+          description: "Sabor criado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/sabores/{id}:
+    put:
+      tags: ["Admin"]
+      summary: "Atualizar sabor"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaborInput"
+      responses:
+        "200":
+          description: "Sabor atualizado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessUpdated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro atualizado com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Sabor não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    delete:
+      tags: ["Admin"]
+      summary: "Deletar sabor"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Sabor deletado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Sabor não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/ingredientes:
+    get:
+      tags: ["Admin"]
+      summary: "Listar todos os ingredientes"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "Açúcar"
+                    descricao: "Açúcar refinado"
+                    alerta_alergenico: "Pode conter traços de amendoim"
+        "404":
+          description: "Nenhum ingrediente encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    post:
+      tags: ["Admin"]
+      summary: "Criar ingrediente"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IngredienteInput"
+      responses:
+        "201":
+          description: "Ingrediente criado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/ingredientes/{id}:
+    put:
+      tags: ["Admin"]
+      summary: "Atualizar ingrediente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IngredienteInput"
+      responses:
+        "200":
+          description: "Ingrediente atualizado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessUpdated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro atualizado com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Ingrediente não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    delete:
+      tags: ["Admin"]
+      summary: "Deletar ingrediente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Ingrediente deletado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Ingrediente não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/tamanhos:
+    get:
+      tags: ["Admin"]
+      summary: "Listar todos os tamanhos"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    tamanho: "M"
+                    medida: "350ml"
+                    preco: 12.50
+        "404":
+          description: "Nenhum tamanho encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    post:
+      tags: ["Admin"]
+      summary: "Criar tamanho"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TamanhoInput"
+      responses:
+        "201":
+          description: "Tamanho criado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/tamanhos/{id}:
+    put:
+      tags: ["Admin"]
+      summary: "Atualizar tamanho"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TamanhoInput"
+      responses:
+        "200":
+          description: "Tamanho atualizado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessUpdated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro atualizado com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Tamanho não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    delete:
+      tags: ["Admin"]
+      summary: "Deletar tamanho"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Tamanho deletado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Tamanho não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/tipos-produto:
+    get:
+      tags: ["Admin"]
+      summary: "Listar todos os tipos de produto"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    tipo: "Bebida"
+        "404":
+          description: "Nenhum tipo encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    post:
+      tags: ["Admin"]
+      summary: "Criar tipo de produto"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TipoProdutoInput"
+      responses:
+        "201":
+          description: "Tipo criado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/tipos-produto/{id}:
+    put:
+      tags: ["Admin"]
+      summary: "Atualizar tipo de produto"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TipoProdutoInput"
+      responses:
+        "200":
+          description: "Tipo atualizado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessUpdated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro atualizado com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Tipo não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    delete:
+      tags: ["Admin"]
+      summary: "Deletar tipo de produto"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Tipo deletado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Tipo não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/admins:
+    get:
+      tags: ["Admin"]
+      summary: "Listar todos os administradores"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessListResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  - id: 1
+                    nome: "João Silva"
+                    email: "joao@seudominio.com"
+                    data_cadastro: "2024-01-15T10:30:00Z"
+        "404":
+          description: "Nenhum administrador encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    post:
+      tags: ["Admin"]
+      summary: "Criar administrador"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminInput"
+      responses:
+        "201":
+          description: "Administrador criado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessCreated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro inserido com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+  /admin/admins/{id}:
+    get:
+      tags: ["Admin"]
+      summary: "Buscar administrador por ID"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDetailResponse"
+              example:
+                status: true
+                status_code: 200
+                response:
+                  id: 1
+                  nome: "João Silva"
+                  email: "joao@seudominio.com"
+                  data_cadastro: "2024-01-15T10:30:00Z"
+        "404":
+          description: "Administrador não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    put:
+      tags: ["Admin"]
+      summary: "Atualizar administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminInput"
+      responses:
+        "200":
+          description: "Administrador atualizado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessUpdated"
+              example:
+                status: true
+                status_code: 201
+                message: "Registro atualizado com sucesso!"
+        "400":
+          description: "Dados inválidos"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBadRequest"
+              example:
+                status: false
+                status_code: 400
+                message: "Os Dados enviados na requisição não estão corretos!"
+        "404":
+          description: "Administrador não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    delete:
+      tags: ["Admin"]
+      summary: "Deletar administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Administrador deletado com sucesso"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessDeleted"
+              example:
+                status: true
+                status_code: 200
+                message: "Registro Deletado com sucesso!"
+        "404":
+          description: "Administrador não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorNotFound"
+              example:
+                status: false
+                status_code: 404
+                message: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+        "415":
+          description: "Formato de dados não suportado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorContentType"
+              example:
+                status: false
+                status_code: 415
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+        "500":
+          description: "Erro interno na Controller"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInternalController"
+              example:
+                status: false
+                status_code: 500
+                message: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+# ─────────────────────────────────────────────
+# COMPONENTS
+# ─────────────────────────────────────────────
 components:
   schemas:
+
+    # ── SCHEMAS DE RESPOSTA PADRÃO ──────────────────────────
+
+    SuccessListResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: true
+        status_code:
+          type: integer
+          example: 200
+        response:
+          type: array
+          items:
+            type: object
+
+    SuccessDetailResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: true
+        status_code:
+          type: integer
+          example: 200
+        response:
+          type: object
+
+    SuccessCreated:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: true
+        status_code:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Registro inserido com sucesso!"
+
+    SuccessCreatedWarning:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: true
+        status_code:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Os dados principais foram inseridos com sucesso, porém alguns dados apresentaram problemas"
+
+    SuccessUpdated:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: true
+        status_code:
+          type: integer
+          example: 201
+        message:
+          type: string
+          example: "Registro atualizado com sucesso!"
+
+    SuccessDeleted:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: true
+        status_code:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: "Registro Deletado com sucesso!"
+
+    ErrorBadRequest:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: false
+        status_code:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: "Os Dados enviados na requisição não estão corretos!"
+
+    ErrorNotFound:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: false
+        status_code:
+          type: integer
+          example: 404
+        message:
+          type: string
+          example: "NÃO FOI ENCONTRADO NENHUM DADO PARA RETORNO!"
+
+    ErrorContentType:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: false
+        status_code:
+          type: integer
+          example: 415
+        message:
+          type: string
+          example: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO, pois o formato de dados aceito pela API é somente JSON!"
+
+    ErrorInternalController:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: false
+        status_code:
+          type: integer
+          example: 500
+        message:
+          type: string
+          example: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA CONTROLER]!"
+
+    ErrorInternalModel:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: false
+        status_code:
+          type: integer
+          example: 500
+        message:
+          type: string
+          example: "NÃO FOI POSSIVEL PROCESSAR A REQUISIÇÃO POR CONTA DE ERRO NA API [ERRO NA MODELAGEM DE DADOS]!"
+
+    # ── SCHEMAS DE ENTIDADE ──────────────────────────
 
     Produto:
       type: object
@@ -149,37 +2422,267 @@ components:
           example: 1
         nome:
           type: string
-          example: "Notebook Dell"
+          example: "Suco de Laranja"
         descricao:
           type: string
-          example: "notebook-dell"
-        categoria:
+          example: "Suco natural feito com laranjas frescas"
+        quantidade_estoque:
+          type: integer
+          example: 100
+        imagem_url:
           type: string
-          enum: [eletronico, roupa, alimento]
-          example: "eletronico"
-        criado_em:
+          example: "https://cdn.exemplo.com/suco-laranja.jpg"
+        unidade_produto:
           type: string
-          format: date-time
-          example: "2024-01-15T10:30:00Z"
+          example: "unidade"
+        id_tamanho:
+          type: integer
+          example: 2
+        id_tipo_produto:
+          type: integer
+          example: 1
+        quantidade_sabores:
+          type: integer
+          example: 3
+
+    ProdutoDetalhe:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Suco de Laranja"
+        descricao:
+          type: string
+          example: "Suco natural feito com laranjas frescas"
+        quantidade_estoque:
+          type: integer
+          example: 100
+        imagem_url:
+          type: string
+          example: "https://cdn.exemplo.com/suco-laranja.jpg"
+        unidade_produto:
+          type: string
+          example: "unidade"
+        id_tamanho:
+          type: integer
+          example: 2
+        id_tipo_produto:
+          type: integer
+          example: 1
+        quantidade_sabores:
+          type: integer
+          example: 3
+        categorias:
+          type: array
+          items:
+            $ref: "#/components/schemas/Categoria"
+        sabores:
+          type: array
+          items:
+            $ref: "#/components/schemas/Sabor"
+        ingredientes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ingrediente"
 
     ProdutoInput:
       type: object
       required:
         - nome
-        - descricao
-        - preco
-        - categoria
+        - quantidade_estoque
+        - unidade_produto
+        - id_tamanho
+        - id_tipo_produto
       properties:
         nome:
           type: string
-          example: "Notebook Dell"
+          example: "Suco de Laranja"
         descricao:
           type: string
-          example: "notebook-dell"
+          example: "Suco natural feito com laranjas frescas"
+        quantidade_estoque:
+          type: integer
+          example: 100
+        imagem_url:
+          type: string
+          example: "https://cdn.exemplo.com/suco-laranja.jpg"
+        unidade_produto:
+          type: string
+          example: "unidade"
+        id_tamanho:
+          type: integer
+          example: 2
+        id_tipo_produto:
+          type: integer
+          example: 1
+        quantidade_sabores:
+          type: integer
+          example: 3
+
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Bebidas Naturais"
+        descricao:
+          type: string
+          example: "Bebidas feitas com ingredientes naturais"
+
+    CategoriaInput:
+      type: object
+      required:
+        - nome
+      properties:
+        nome:
+          type: string
+          example: "Bebidas Naturais"
+        descricao:
+          type: string
+          example: "Bebidas feitas com ingredientes naturais"
+
+    Sabor:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Morango"
+
+    SaborInput:
+      type: object
+      required:
+        - nome
+      properties:
+        nome:
+          type: string
+          example: "Morango"
+
+    Ingrediente:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "Açúcar"
+        descricao:
+          type: string
+          example: "Açúcar refinado"
+        alerta_alergenico:
+          type: string
+          example: "Pode conter traços de amendoim"
+
+    IngredienteInput:
+      type: object
+      required:
+        - nome
+      properties:
+        nome:
+          type: string
+          example: "Açúcar"
+        descricao:
+          type: string
+          example: "Açúcar refinado"
+        alerta_alergenico:
+          type: string
+          example: "Pode conter traços de amendoim"
+
+    Tamanho:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        tamanho:
+          type: string
+          example: "M"
+        medida:
+          type: string
+          example: "350ml"
         preco:
+          type: number
+          example: 12.50
+
+    TamanhoInput:
+      type: object
+      required:
+        - tamanho
+        - medida
+        - preco
+      properties:
+        tamanho:
           type: string
-          example: "preco123"
-        categoria:
+          example: "M"
+        medida:
           type: string
-          enum: [eletronico, roupa, alimento]
-          example: "eletronico"
+          example: "350ml"
+        preco:
+          type: number
+          example: 12.50
+
+    TipoProduto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        tipo:
+          type: string
+          example: "Bebida"
+
+    TipoProdutoInput:
+      type: object
+      required:
+        - tipo
+      properties:
+        tipo:
+          type: string
+          example: "Bebida"
+
+    Admin:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: "João Silva"
+        email:
+          type: string
+          example: "joao@seudominio.com"
+        data_cadastro:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+
+    AdminInput:
+      type: object
+      required:
+        - nome
+        - email
+        - senha
+      properties:
+        nome:
+          type: string
+          example: "João Silva"
+        email:
+          type: string
+          example: "joao@seudominio.com"
+        senha:
+          type: string
+          example: "senhaSegura123"
+        data_cadastro:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
