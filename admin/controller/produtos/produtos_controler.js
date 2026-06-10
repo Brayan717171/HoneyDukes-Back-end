@@ -1,0 +1,94 @@
+/***********************************************************************************************
+ *  Objetivo: Arquivo responsavel pela validação,tratamento e manipulação de dados
+ *            para o CRUD de plataforma
+ *  Data 10/06/2026
+ *  Autor: Maxwillian Santana
+ *  Versão: 1.0
+ **********************************************************************************************/
+
+const configMessages = require('../modulo/configMessages.js')
+const produtoDAO = require('../../model/DAO/produtos/produtos.js')
+
+const inserirNovoProduto = async function (produto, contentType) {
+    let message = JSON.parse(JSON.stringify(configMessages))
+
+    try {
+        if (String(contentType).toUpperCase() == 'APPLICATION/JSON'.toUpperCase()) {
+            let validar = await validarProduto(produto)
+
+            if (validar) {
+                return validar // 400
+            } else {
+                let result = await produtoDAO.insertProduto(produto)
+                if (result) {
+                    produto.id = result
+                    message.DEFAULT_MESSAGE.status = message.SUCCESS_CREATED_ITEM.status;
+                    message.DEFAULT_MESSAGE.status_code = message.SUCCESS_CREATED_ITEM.status_code;
+                    message.DEFAULT_MESSAGE.message = message.SUCCESS_CREATED_ITEM.message;
+                    message.DEFAULT_MESSAGE.response = produto
+                } else {
+                    return message.ERROR_INTERNAL_SEVER_MODEL //500
+                    
+                }
+                return message.DEFAULT_MESSAGE //200
+            }
+        } else {
+            return message.ERROR_CONTENT_TYPE; //415
+        }
+    } catch (error) {
+        return message.ERROR_INTERNAL_CONTROLER // 500 (Controller)
+    }
+
+}
+
+const validarProduto = async function (produto) {
+    let message = JSON.parse(JSON.stringify(configMessages))
+
+    // nome - varchar(150) NOT NULL
+    if (produto.nome == undefined || produto.nome == null || produto.nome == '' || produto.nome.length > 150) {
+        message.ERROR_BAD_REQUEST.field = "[NOME] INVÁLIDO"
+        return message.ERROR_BAD_REQUEST // 400
+
+        // descricao - text (NULL permitido)
+    } else if (produto.descricao != undefined && produto.descricao != null && typeof produto.descricao !== 'string') {
+        message.ERROR_BAD_REQUEST.field = "[DESCRICAO] INVÁLIDA"
+        return message.ERROR_BAD_REQUEST // 400
+
+        // quantidade_estoque - int (NULL permitido)
+    } else if (produto.quantidade_estoque != undefined && produto.quantidade_estoque != null && (isNaN(produto.quantidade_estoque) || produto.quantidade_estoque < 0)) {
+        message.ERROR_BAD_REQUEST.field = "[QUANTIDADE_ESTOQUE] INVÁLIDA"
+        return message.ERROR_BAD_REQUEST // 400
+
+        // imagem_url - varchar(255) (NULL permitido)
+    } else if (produto.imagem_url != undefined && produto.imagem_url != null && produto.imagem_url.length > 255) {
+        message.ERROR_BAD_REQUEST.field = "[IMAGEM_URL] INVÁLIDA"
+        return message.ERROR_BAD_REQUEST // 400
+
+        // unidade_produto - int (NULL permitido)
+    } else if (produto.unidade_produto != undefined && produto.unidade_produto != null && (isNaN(produto.unidade_produto) || produto.unidade_produto < 0)) {
+        message.ERROR_BAD_REQUEST.field = "[UNIDADE_PRODUTO] INVÁLIDA"
+        return message.ERROR_BAD_REQUEST // 400
+
+        // quantidade_sabores - int (NULL permitido)
+    } else if (produto.quantidade_sabores != undefined && produto.quantidade_sabores != null && (isNaN(produto.quantidade_sabores) || produto.quantidade_sabores < 0)) {
+        message.ERROR_BAD_REQUEST.field = "[QUANTIDADE_SABORES] INVÁLIDA"
+        return message.ERROR_BAD_REQUEST // 400
+
+        // id_tamanho - int NOT NULL (FK)
+    } else if (produto.id_tamanho == undefined || produto.id_tamanho == null || produto.id_tamanho == '' || isNaN(produto.id_tamanho) || produto.id_tamanho <= 0) {
+        message.ERROR_BAD_REQUEST.field = "[ID_TAMANHO] INVÁLIDO"
+        return message.ERROR_BAD_REQUEST // 400
+
+        // id_tipo_produto - int NOT NULL (FK)
+    } else if (produto.id_tipo_produto == undefined || produto.id_tipo_produto == null || produto.id_tipo_produto == '' || isNaN(produto.id_tipo_produto) || produto.id_tipo_produto <= 0) {
+        message.ERROR_BAD_REQUEST.field = "[ID_TIPO_PRODUTO] INVÁLIDO"
+        return message.ERROR_BAD_REQUEST // 400
+
+    } else {
+        return false
+    }
+}
+
+module.exports ={
+    inserirNovoProduto
+}
