@@ -91,6 +91,46 @@ const buscarProduto = async function (id) {
     }
 }
 
+const atualizarProduto = async function (produto, id, contentType) {
+    let message = JSON.parse(JSON.stringify(configMessages))
+
+    try {
+        if (String(contentType).toLocaleUpperCase() == 'APPLICATION/JSON') {
+            let resultID = await buscarProduto(id)
+
+            if (resultID.status) {
+                let validar = await validarProduto(produto)
+
+                if (!validar) {
+                    produto.id = id
+
+                    let result = await produtoDAO.updateProduto(produto)
+
+                    if (result) {
+                        message.DEFAULT_MESSAGE.status = message.SUCCESS_UPDETED_ITEM.status
+                        message.DEFAULT_MESSAGE.status_code = message.SUCCESS_UPDETED_ITEM.status_code
+                        message.DEFAULT_MESSAGE.message = message.SUCCESS_UPDETED_ITEM.message
+                        message.DEFAULT_MESSAGE.response = produto
+
+                        return message.DEFAULT_MESSAGE // 200
+                    } else {
+                        return message.ERROR_INTERNAL_SEVER_MODEL // 500 (Model)
+                    }
+                } else {
+                    return validar // 400
+                }
+            } else {
+                return resultID // 400 ou 404 ou 500
+            }
+        } else {
+            return message.ERROR_CONTENT_TYPE // 415
+        }
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_CONTROLER // 500 (Controller)
+    }
+}
+
 const validarProduto = async function (produto) {
     let message = JSON.parse(JSON.stringify(configMessages))
 
@@ -139,8 +179,33 @@ const validarProduto = async function (produto) {
     }
 }
 
+const excluirProduto = async function (id) {
+    let message = JSON.parse(JSON.stringify(configMessages))
+
+    try {
+        let resultBuscarID = await buscarProduto(id)
+
+        if (resultBuscarID.status) {
+            let result = await produtoDAO.deleteProduto(id)
+
+            if (result) {
+                return message.SUCCESS_DELETED_ITEM // 200
+            } else {
+                return message.ERROR_INTERNAL_SEVER_MODEL // 500 (Model)
+            }
+        } else {
+            return resultBuscarID // 400 ou 404
+        }
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_CONTROLER // 500 (Controller)
+    }
+}
+
 module.exports = {
     inserirNovoProduto,
     listarProdutos,
-    buscarProduto
+    buscarProduto,
+    atualizarProduto,
+    excluirProduto
 }

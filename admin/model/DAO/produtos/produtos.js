@@ -72,8 +72,52 @@ const selectByIdProduto = async function (id){
     }
 }
 
+const updateProduto = async function (produto) {
+    try {
+        let sql = `UPDATE tbl_produto SET
+                   nome               = '${produto.nome}',
+                   descricao          = '${produto.descricao}',
+                   quantidade_estoque =  ${produto.quantidade_estoque},
+                   imagem_url         = '${produto.imagem_url}',
+                   unidade_produto    =  ${produto.unidade_produto},
+                   quantidade_sabores =  ${produto.quantidade_sabores},
+                   id_tamanho         =  ${produto.id_tamanho},
+                   id_tipo_produto    =  ${produto.id_tipo_produto}
+                   WHERE id = ${produto.id};`
+
+        let result = await knexConex.raw(sql)
+
+        if (result) {
+            return true
+        } else {
+            return false
+        }
+    } catch (error) {
+        console.log(error)
+        return false
+    }
+}
+
+const deleteProduto = async function (id) {
+    try {
+        let sql = `DELETE FROM tbl_produto WHERE id = ${id};`
+        let result = await knexConex.raw(sql)
+
+        if (result) {
+            return result
+        } else {
+            return false
+        }
+    } catch (error) {
+        console.log(error)
+        return false
+    }
+}
+
 module.exports = {
     insertProduto,
     selectAllProduto,
-    selectByIdProduto
+    selectByIdProduto,
+    updateProduto,
+    deleteProduto,
 }
