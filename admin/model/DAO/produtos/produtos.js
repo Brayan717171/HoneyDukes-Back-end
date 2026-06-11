@@ -46,6 +46,34 @@ const insertProduto = async function (produto) {
     }
 }
 
+const selectAllProduto = async function() {
+    let sql = `select * from tbl_produto`
+    let result = await knexConex.raw(sql)
+
+    if(Array.isArray(result)){
+        return result[0]
+    }else{
+        return false
+    }
+}
+
+const selectByIdProduto = async function (id){
+    try {
+        let sql = `select * from tbl_produto where id= ${id}`
+        let result = await knexConex.raw(sql)
+
+        if(Array.isArray(result)){
+            return result [0]
+        }else{
+            return false
+        }
+    } catch (error) {
+        return false
+    }
+}
+
 module.exports = {
-    insertProduto
+    insertProduto,
+    selectAllProduto,
+    selectByIdProduto
 }
