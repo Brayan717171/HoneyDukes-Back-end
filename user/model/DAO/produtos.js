@@ -115,7 +115,7 @@ const selectProdutoEstoqueBaixo = async function () {
             tbl_produto.nome,
             tbl_produto.quantidade_estoque
         from tbl_produto
-        where tbl_produto.quantidade_estoque < 50
+        where tbl_produto.quantidade_estoque < 30
         order by tbl_produto.quantidade_estoque asc;
     `
     let result = await knexConex.raw(sql)
@@ -238,23 +238,6 @@ const selectProdutosEmEstoque = async function () {
     }
 }
 
-// Busca todos os produtos que estão completamente esgotados (estoque zerado)
-const selectProdutosEsgotados = async function () {
-    let sql = `
-        select
-            id,
-            nome
-        from tbl_produto
-        where quantidade_estoque = 0
-    `
-    let result = await knexConex.raw(sql)
-
-    if(Array.isArray(result)){
-        return result[0]
-    }else{
-        return false
-    }
-}
 
 // Busca produtos que possuem mais de um sabor disponível
 // Útil para destacar produtos com variedade de sabores
@@ -310,7 +293,6 @@ module.exports = {
     selectProdutoPorSabor,
     selectProdutoByTamanho,
     selectProdutosEmEstoque,
-    selectProdutosEsgotados,
     selectProdutosComMaisDeUmSabor,
     selectProdutosByPreco
 }
