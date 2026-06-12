@@ -12,6 +12,7 @@ const { default: knex } = require('knex')
 
 const controller_tamanho = require('../tamanho/controller_tamanho.js')
 const controler_tipoProduto = require('../tipo_produto/tipo_produto.js')
+const controller_produtoCategoria = require('./controler_produto_categoria.js')
 
 const inserirNovoProduto = async function (produto, contentType) {
     let message = JSON.parse(JSON.stringify(configMessages))
@@ -69,6 +70,12 @@ const listarProdutos = async function () {
                         produto.tipo_produto = resultTipo.response.tipoProduto
                         delete produto.id_tipo_produto
                     }
+
+                    let resultCategoria = await controller_produtoCategoria.buscarCategoriasByIdProduto(produto.id_produto)
+                    if (resultCategoria.status) {
+                        produto.categoria = resultCategoria.response.produto_categoria
+                    }
+
                 }
 
                 message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
@@ -100,6 +107,22 @@ const buscarProduto = async function (id) {
             let result = await produtoDAO.selectByIdProduto(id)
 
             if (result && result.length > 0) {
+
+                for (produto of result) {
+                    // Busca tamanho
+                    let resultTamanho = await controller_tamanho.buscarTamanho(produto.id_tamanho)
+                    if (resultTamanho.status) {
+                        produto.tamanho = resultTamanho.response.tamanho
+                        delete produto.id_tamanho
+                    }
+
+                    let resultTipo = await controler_tipoProduto.buscarTipoProduto(produto.id_tipo_produto)
+                    if (resultTipo.status) {
+                        produto.tipo_produto = resultTipo.response.tipoProduto
+                        delete produto.id_tipo_produto
+                    }
+                }
+
                 message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
                 message.DEFAULT_MESSAGE.status_code = message.SUCCESS_RESPONSE.status_code
                 message.DEFAULT_MESSAGE.response.produto = result
@@ -232,3 +255,4 @@ module.exports = {
     atualizarProduto,
     excluirProduto
 }
+
