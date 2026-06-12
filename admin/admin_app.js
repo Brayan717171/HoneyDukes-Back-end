@@ -20,12 +20,24 @@ const corsOptions ={
 app.use(cors(corsOptions))
 
 //----------------------------[END POINTS]-----------------------------
-const produtoRouter = require('./routes/produto/produto.routes.js') // ajuste o caminho
+const produtoRouter = require('./routes/produto.routes.js') // ajuste o caminho - Produtos
 app.use('/v1/senai/admin/produtos', cors(), produtoRouter)
 
-const saborRouter = require('./routes/sabor/sabor_routes.js') // ajuste o caminho
+const categoriaRouter = require('./routes/categoria.routes.js')
+app.use('/v1/senai/admin/categoria',cors(),categoriaRouter) // ajuste do caminho - Categoria
+
+const saborRouter = require('./routes/sabor.routes.js')
 app.use('/v1/senai/admin/sabor', cors(), saborRouter)
-app.use('/v1/senai/admin/sabores', cors(), saborRouter)
+
+const tamanhoRouter = require('./routes/tamanho.routes.js')
+app.use('/v1/senai/admin/tamanho', cors(), tamanhoRouter)
+
+const tipoProdutoRouter = require('./routes/tipo_produto.js')
+app.use('/v1/senai/admin/tipo-produto', cors(), tipoProdutoRouter)
+
+const adminRouter = require('./routes/admin.routes.js')
+app.use('/v1/senai/admin/admin', cors(), adminRouter)
+
 //---------------------------------------------------------------------
 
 const PORT = process.env.PORT || 8080;

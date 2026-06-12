@@ -16,11 +16,7 @@ insert into tbl_produto(
 		"NOME TESTE",
         "DESCRIÇAO TESTE",
         "0",
-        "IMAGEM TESTE",
-        1,
-        1,
-        1,
-        1
+        "IMAGEM TESTE"
 );
 
 select * from tbl_produto;
