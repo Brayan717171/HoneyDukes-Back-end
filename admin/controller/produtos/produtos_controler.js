@@ -10,6 +10,9 @@ const configMessages = require('../modulo/configMessages.js')
 const produtoDAO = require('../../model/DAO/produtos/produtos.js')
 const { default: knex } = require('knex')
 
+const controller_tamanho = require('../tamanho/controller_tamanho.js')
+const controler_tipoProduto = require('../tipo_produto/tipo_produto.js')
+
 const inserirNovoProduto = async function (produto, contentType) {
     let message = JSON.parse(JSON.stringify(configMessages))
 
@@ -21,8 +24,12 @@ const inserirNovoProduto = async function (produto, contentType) {
                 return validar // 400
             } else {
                 let result = await produtoDAO.insertProduto(produto)
-                if (result) {
+                if (result) { //201
+
                     produto.id = result
+
+
+
                     message.DEFAULT_MESSAGE.status = message.SUCCESS_CREATED_ITEM.status;
                     message.DEFAULT_MESSAGE.status_code = message.SUCCESS_CREATED_ITEM.status_code;
                     message.DEFAULT_MESSAGE.message = message.SUCCESS_CREATED_ITEM.message;
@@ -48,6 +55,22 @@ const listarProdutos = async function () {
         let result = await produtoDAO.selectAllProduto()
         if (result) {
             if (result.length > 0) {
+
+                for (produto of result) {
+                    // Busca tamanho
+                    let resultTamanho = await controller_tamanho.buscarTamanho(produto.id_tamanho)
+                    if (resultTamanho.status) {
+                        produto.tamanho = resultTamanho.response.tamanho
+                        delete produto.id_tamanho
+                    }
+
+                    let resultTipo = await controler_tipoProduto.buscarTipoProduto(produto.id_tipo_produto)
+                    if (resultTipo.status) {
+                        produto.tipo_produto = resultTipo.response.tipoProduto
+                        delete produto.id_tipo_produto
+                    }
+                }
+
                 message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
                 message.DEFAULT_MESSAGE.status_code = message.SUCCESS_RESPONSE.status_code
                 message.DEFAULT_MESSAGE.response.count = result.length
@@ -61,9 +84,9 @@ const listarProdutos = async function () {
             return message.ERROR_INTERNAL_SEVER_MODEL // 500 (Model)
         }
     } catch (error) {
+        console.log(error)
         return message.ERROR_INTERNAL_CONTROLER // 500 (Controller)
     }
-
 }
 
 const buscarProduto = async function (id) {
