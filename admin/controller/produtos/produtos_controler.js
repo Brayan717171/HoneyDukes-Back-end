@@ -57,25 +57,24 @@ const listarProdutos = async function () {
         if (result) {
             if (result.length > 0) {
 
-                for (produto of result) {
-                    // Busca tamanho
+                for (let produto of result) {
+
                     let resultTamanho = await controller_tamanho.buscarTamanho(produto.id_tamanho)
                     if (resultTamanho.status) {
-                        produto.tamanho = resultTamanho.response.tamanho
+                        produto.tamanho = resultTamanho.response.tamanho[0]
                         delete produto.id_tamanho
                     }
-
+                
                     let resultTipo = await controler_tipoProduto.buscarTipoProduto(produto.id_tipo_produto)
                     if (resultTipo.status) {
-                        produto.tipo_produto = resultTipo.response.tipoProduto
+                        produto.tipo_produto = resultTipo.response.tipoProduto[0] 
                         delete produto.id_tipo_produto
                     }
-
-                    let resultCategoria = await controller_produtoCategoria.buscarCategoriasByIdProduto(produto.id_produto)
+                
+                    let resultCategoria = await controller_produtoCategoria.buscarCategoriasByIdProduto(produto.id)
                     if (resultCategoria.status) {
                         produto.categoria = resultCategoria.response.produto_categoria
                     }
-
                 }
 
                 message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
