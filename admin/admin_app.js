@@ -12,10 +12,10 @@ const bodyParser = require('body-parser')
 
 const bodyParserJSON =bodyParser.json()
 
-const corsOptions ={
-    origin:["*"],
-    methods:"GET, POST, PUT, DELETE, OPTIONS",
-    allowedHeaders: ["Content-type", "Autorization"],
+const corsOptions = {
+  origin: "*",   // string, não array
+  methods: "GET, POST, PUT, DELETE, OPTIONS",
+  allowedHeaders: ["Content-type", "Autorization"],
 }
 app.use(cors(corsOptions))
 

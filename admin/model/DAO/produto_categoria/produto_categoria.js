@@ -9,15 +9,15 @@ const knex = require('knex')
 const knexConfig = require('../../database_config_knex/knexFile.js')
 const knexConex = knex(knexConfig.development)
 
-const insertProdutoCategoria = async function (filmeCategoria) {
+const insertProdutoCategoria = async function (produtoCategoria) {
     try {
         let sql = `
         INSERT INTO tbl_produto_categoria(
             id_produto,
             id_categoria)
         VALUES(
-            ${filmeGenero.id_filme},
-            ${filmeGenero.id_genero}
+            ${produtoCategoria.id_produto},
+            ${produtoCategoria.id_categoria}
             );`
 
         let result = await knexConex.raw(sql)
