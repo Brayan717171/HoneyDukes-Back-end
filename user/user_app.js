@@ -6,15 +6,15 @@
  *****************************************************************************************************/
 
 const express = require('express')
-const cors = require('cors')        // ← faltava importar cors
+const cors = require('cors')      
 const bodyParser = require('body-parser')
-const app = express()               // ← faltava declarar app
+const app = express()            
 const bodyParserJSON = bodyParser.json()
 
 const corsOptions = {
     origin: ["*"],
     methods: "GET, POST, PUT, DELETE, OPTIONS",
-    allowedHeaders: ["Content-type", "Authorization"], // ← "Authorization" estava errado
+    allowedHeaders: ["Content-type", "Authorization"], 
 }
 
 app.use(cors(corsOptions))
