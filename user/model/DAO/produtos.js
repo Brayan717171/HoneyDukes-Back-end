@@ -2,7 +2,7 @@
  * Objetivo: Arquivo responsável pelo CRUD no Banco de dados MySQL na tabela Produto
  * Data 11/06/2026
  * Autor : Maxwillian e Brayan
- * Versão :1.1
+ * Versão :1.2
 **************************************************************************************/
 
 const knex = require('knex')
@@ -10,46 +10,72 @@ const knexConfig = require('../database_config_knex/knexFile.js')
 const knexConex = knex(knexConfig.development)
 
 
-// Busca todos os produtos cadastrados no banco, sem nenhum filtro
-const selectAllProduto = async function() {
-
-    let sql = `select * from tbl_produto`
+// Busca todos os produtos com tamanho, tipo e categorias aninhados
+const selectAllProduto = async function () {
+    let sql = `
+        select
+            tbl_produto.id,
+            tbl_produto.nome,
+            tbl_produto.descricao,
+            tbl_produto.quantidade_estoque,
+            tbl_produto.imagem_url,
+            tbl_produto.unidade_produto,
+            tbl_produto.quantidade_sabores,
+            tbl_tamanho.id             as tamanho_id,
+            tbl_tamanho.tamanho        as tamanho,
+            tbl_tamanho.medida         as tamanho_medida,
+            tbl_tamanho.preco          as tamanho_preco,
+            tbl_tipo_produto.id        as tipo_id,
+            tbl_tipo_produto.tipo      as tipo_produto,
+            tbl_categoria.id           as categoria_id,
+            tbl_categoria.nome         as categoria_nome,
+            tbl_categoria.descricao    as categoria_descricao
+        from tbl_produto
+        inner join tbl_tamanho
+            on tbl_produto.id_tamanho = tbl_tamanho.id
+        inner join tbl_tipo_produto
+            on tbl_produto.id_tipo_produto = tbl_tipo_produto.id
+        left join tbl_produto_categoria
+            on tbl_produto.id = tbl_produto_categoria.id_produto
+        left join tbl_categoria
+            on tbl_produto_categoria.id_categoria = tbl_categoria.id
+        order by tbl_produto.id
+    `
     let result = await knexConex.raw(sql)
 
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
 // Busca produtos filtrando pelo ID da categoria
-// Ex: passar o id 2 retorna todos os produtos que pertencem à categoria 2
 const selectProdutoByCategoria = async function (categoria) {
+    let sql = `
+        select
+            tbl_produto.id,
+            tbl_produto.nome,
+            tbl_categoria.nome as nome_categoria,
+            tbl_categoria.descricao as descricao_categoria
+        from tbl_produto
+        inner join tbl_produto_categoria
+            on tbl_produto.id = tbl_produto_categoria.id_produto
+        inner join tbl_categoria
+            on tbl_produto_categoria.id_categoria = tbl_categoria.id
+        where tbl_categoria.id = ?
+        order by tbl_produto.nome, tbl_categoria.nome
+    `
+    let result = await knexConex.raw(sql, [categoria])
 
-    let sql =  `select
-                    tbl_produto.id,
-                    tbl_produto.nome,
-                    tbl_categoria.nome as nome_categoria,
-                    tbl_categoria.descricao as descricao_categoria
-                from tbl_produto
-                inner join tbl_produto_categoria
-                    on tbl_produto.id = tbl_produto_categoria.id_produto
-                inner join tbl_categoria
-                    on tbl_produto_categoria.id_categoria = tbl_categoria.id
-                where tbl_categoria.id = ?
-                order by tbl_produto.nome, tbl_categoria.nome`
-    let result = await knexConex.raw(sql, [categoria]);
-
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
-          return false
+    } else {
+        return false
     }
 }
 
 // Busca produtos filtrando pelo ID do sabor
-// Retorna o nome do produto junto com o sabor correspondente
 const selectProdutoBySabor = async function (sabor) {
     let sql = `
         select
@@ -62,52 +88,59 @@ const selectProdutoBySabor = async function (sabor) {
         inner join tbl_sabor
             on tbl_produto_sabor.id_sabor = tbl_sabor.id
         where tbl_sabor.id = ?
-        order by tbl_produto.nome, tbl_sabor.nome;
+        order by tbl_produto.nome, tbl_sabor.nome
     `
     let result = await knexConex.raw(sql, [sabor])
-    
-    if(Array.isArray(result)){
+
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca todas as informações de um produto específico pelo seu ID
-// Traz dados completos: tipo, tamanho, medida, preço, estoque, sabores, etc.
+// Busca produto completo por ID com tamanho, tipo e categorias
 const selectProdutoCompleto = async function (idProduto) {
     let sql = `
         select
-            tbl_produto.id as id_produto,
-            tbl_produto.nome as nome_produto,
-            tbl_produto.descricao as descricao_produto,
+            tbl_produto.id,
+            tbl_produto.nome,
+            tbl_produto.descricao,
             tbl_produto.quantidade_estoque,
             tbl_produto.imagem_url,
             tbl_produto.unidade_produto,
             tbl_produto.quantidade_sabores,
-            tbl_tipo_produto.tipo as tipo_produto,
-            tbl_tamanho.tamanho,
-            tbl_tamanho.medida,
-            tbl_tamanho.preco
+            tbl_tamanho.id             as tamanho_id,
+            tbl_tamanho.tamanho        as tamanho,
+            tbl_tamanho.medida         as tamanho_medida,
+            tbl_tamanho.preco          as tamanho_preco,
+            tbl_tipo_produto.id        as tipo_id,
+            tbl_tipo_produto.tipo      as tipo_produto,
+            tbl_categoria.id           as categoria_id,
+            tbl_categoria.nome         as categoria_nome,
+            tbl_categoria.descricao    as categoria_descricao
         from tbl_produto
-        inner join tbl_tipo_produto
-            on tbl_produto.id_tipo_produto = tbl_tipo_produto.id
         inner join tbl_tamanho
             on tbl_produto.id_tamanho = tbl_tamanho.id
+        inner join tbl_tipo_produto
+            on tbl_produto.id_tipo_produto = tbl_tipo_produto.id
+        left join tbl_produto_categoria
+            on tbl_produto.id = tbl_produto_categoria.id_produto
+        left join tbl_categoria
+            on tbl_produto_categoria.id_categoria = tbl_categoria.id
         where tbl_produto.id = ?
-        order by tbl_produto.id;
+        order by tbl_produto.id
     `
     let result = await knexConex.raw(sql, [idProduto])
-    
-    if(Array.isArray(result)){
+
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca produtos com estoque baixo (menos de 50 unidades)
-// Útil para saber quais produtos precisam ser repostos com urgência
+// Busca produtos com estoque baixo (menos de 30 unidades)
 const selectProdutoEstoqueBaixo = async function () {
     let sql = `
         select
@@ -116,19 +149,18 @@ const selectProdutoEstoqueBaixo = async function () {
             tbl_produto.quantidade_estoque
         from tbl_produto
         where tbl_produto.quantidade_estoque < 30
-        order by tbl_produto.quantidade_estoque asc;
+        order by tbl_produto.quantidade_estoque asc
     `
     let result = await knexConex.raw(sql)
-    
-    if(Array.isArray(result)){
+
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca produtos filtrando pelo NOME da categoria (ex: 'Bebidas', 'Snacks')
-// Diferente de selectProdutoByCategoria que filtra pelo ID, aqui usamos o nome mesmo
+// Busca produtos filtrando pelo NOME da categoria
 const selectProdutoPorCategoria = async function (categoria) {
     let sql = `
         select
@@ -140,19 +172,18 @@ const selectProdutoPorCategoria = async function (categoria) {
             on tbl_produto.id = tbl_produto_categoria.id_produto
         inner join tbl_categoria
             on tbl_produto_categoria.id_categoria = tbl_categoria.id
-        where tbl_categoria.nome = ?;
+        where tbl_categoria.nome = ?
     `
-    let result = await knexConex.raw(sql, [categoria]);
+    let result = await knexConex.raw(sql, [categoria])
 
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca produtos filtrando pelo tipo (ex: 'Alimento', 'Suplemento')
-// Útil para separar os produtos por tipo na tela
+// Busca produtos filtrando pelo tipo
 const selectProdutoPorTipo = async function (tipo) {
     let sql = `
         select
@@ -162,18 +193,18 @@ const selectProdutoPorTipo = async function (tipo) {
         from tbl_produto
         inner join tbl_tipo_produto
             on tbl_produto.id_tipo_produto = tbl_tipo_produto.id
-        where tbl_tipo_produto.tipo = ?;
+        where tbl_tipo_produto.tipo = ?
     `
-    let result = await knexConex.raw(sql, [tipo]);
+    let result = await knexConex.raw(sql, [tipo])
 
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca produtos filtrando pelo NOME do sabor (ex: 'morango', 'chocolate')
+// Busca produtos filtrando pelo NOME do sabor
 const selectProdutoPorSabor = async function (sabor) {
     let sql = `
         select
@@ -185,19 +216,18 @@ const selectProdutoPorSabor = async function (sabor) {
             on tbl_produto.id = tbl_produto_sabor.id_produto
         inner join tbl_sabor
             on tbl_produto_sabor.id_sabor = tbl_sabor.id
-        where tbl_sabor.nome = ?;
+        where tbl_sabor.nome = ?
     `
     let result = await knexConex.raw(sql, [sabor])
-    
-    if(Array.isArray(result)){
+
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca produtos filtrando pelo tamanho (ex: 'p', 'm', 'g')
-// Retorna o nome do produto com seu tamanho e medida
+// Busca produtos filtrando pelo tamanho
 const selectProdutoByTamanho = async function (tamanho) {
     let sql = `
         select
@@ -212,14 +242,14 @@ const selectProdutoByTamanho = async function (tamanho) {
     `
     let result = await knexConex.raw(sql, [tamanho])
 
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca todos os produtos que ainda têm unidades disponíveis no estoque
+// Busca todos os produtos com estoque disponível
 const selectProdutosEmEstoque = async function () {
     let sql = `
         select
@@ -231,16 +261,14 @@ const selectProdutosEmEstoque = async function () {
     `
     let result = await knexConex.raw(sql)
 
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-
-// Busca produtos que possuem mais de um sabor disponível
-// Útil para destacar produtos com variedade de sabores
+// Busca produtos com mais de um sabor disponível
 const selectProdutosComMaisDeUmSabor = async function () {
     let sql = `
         select
@@ -252,16 +280,23 @@ const selectProdutosComMaisDeUmSabor = async function () {
     `
     let result = await knexConex.raw(sql)
 
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
 
-// Busca todos os produtos ordenados do mais caro para o mais barato
-// Bom para exibir uma listagem por faixa de preço
-const selectProdutosByPreco = async function () {
+// Busca produtos ordenados por preço (faixa opcional)
+const selectProdutosByPreco = async function (precoMin, precoMax) {
+    let params = []
+    let whereClause = ''
+
+    if (precoMin !== undefined && precoMax !== undefined) {
+        whereClause = 'where tbl_tamanho.preco between ? and ?'
+        params = [precoMin, precoMax]
+    }
+
     let sql = `
         select
             tbl_produto.id,
@@ -270,13 +305,14 @@ const selectProdutosByPreco = async function () {
         from tbl_produto
         inner join tbl_tamanho
             on tbl_produto.id_tamanho = tbl_tamanho.id
+        ${whereClause}
         order by tbl_tamanho.preco desc
     `
-    let result = await knexConex.raw(sql)
+    let result = await knexConex.raw(sql, params)
 
-    if(Array.isArray(result)){
+    if (Array.isArray(result)) {
         return result[0]
-    }else{
+    } else {
         return false
     }
 }
