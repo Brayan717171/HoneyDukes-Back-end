@@ -132,7 +132,7 @@ insert into tbl_admin (id, nome, email, senha, data_cadastro) values
 
 
 UPDATE tbl_admin 
-SET email = 'honetDukes@gmail.com', 
+SET email = 'honetdukes@gmail.com', 
     senha = 'honeyDukes123' 
 WHERE id = 1;
 -- =========================
