@@ -10,21 +10,22 @@ const cors = require("cors");
 const app = express();
 const bodyParser = require('body-parser')
 
-const bodyParserJSON =bodyParser.json()
+const bodyParserJSON = bodyParser.json()
 
-const corsOptions ={
-    origin:["*"],
-    methods:"GET, POST, PUT, DELETE, OPTIONS",
-    allowedHeaders: ["Content-type", "Autorization"],
+const corsOptions = {
+    origin: ["*"],
+    methods: "GET, POST, PUT, DELETE, OPTIONS",
+   
+    allowedHeaders: ["Content-Type", "Authorization"],
 }
 app.use(cors(corsOptions))
 
 //----------------------------[END POINTS]-----------------------------
-const produtoRouter = require('./routes/produto.routes.js') // ajuste o caminho - Produtos
+const produtoRouter = require('./routes/produto.routes.js')
 app.use('/v1/senai/admin/produtos', cors(), produtoRouter)
 
 const categoriaRouter = require('./routes/categoria.routes.js')
-app.use('/v1/senai/admin/categoria',cors(),categoriaRouter) // ajuste do caminho - Categoria
+app.use('/v1/senai/admin/categoria', cors(), categoriaRouter)
 
 const saborRouter = require('./routes/sabor.routes.js')
 app.use('/v1/senai/admin/sabor', cors(), saborRouter)
@@ -41,6 +42,6 @@ app.use('/v1/senai/admin/admin', cors(), adminRouter)
 //---------------------------------------------------------------------
 
 const PORT = process.env.PORT || 8080;
-app.listen(PORT,function(){
-  console.log("API FUNCIONANDO E AGUARDANDO NOVAS REQUISIÇÕES ...");
+app.listen(PORT, function () {
+    console.log("API FUNCIONANDO E AGUARDANDO NOVAS REQUISIÇÕES ...");
 });

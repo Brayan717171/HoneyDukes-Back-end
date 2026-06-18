@@ -3,8 +3,24 @@ const router = express.Router()
 const bodyParser = require('body-parser')
 const bodyParserJSON = bodyParser.json()
 const adminController = require('../controller/admin/controller_admin.js')
+const { verifyJWT } = require('../middleware/middlewareJWT.js')
 
-router.post('/', bodyParserJSON, async function (request, response) {
+// ── Rotas PÚBLICAS (sem JWT) ──────────────────────────────────────────────────
+
+// Login — gera o token, não exige um
+router.post('/login', bodyParserJSON, async function (request, response) {
+    let dados = request.body
+    let contentType = request.headers['content-type']
+    let result = await adminController.autenticarAdmin(dados, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+// ── Rotas PROTEGIDAS (exigem JWT válido no header Authorization) ──────────────
+
+// Cadastrar novo admin
+router.post('/', verifyJWT, bodyParserJSON, async function (request, response) {
     let dados = request.body
     let contentType = request.headers['content-type']
     let result = await adminController.inserirNovoAdmin(dados, contentType)
@@ -13,7 +29,8 @@ router.post('/', bodyParserJSON, async function (request, response) {
     response.json(result)
 })
 
-router.get('/:id', async function (request, response) {
+// Buscar admin por ID
+router.get('/:id', verifyJWT, async function (request, response) {
     let id = request.params.id
     let result = await adminController.buscarAdmin(id)
 
@@ -21,7 +38,8 @@ router.get('/:id', async function (request, response) {
     response.json(result)
 })
 
-router.put('/:id', bodyParserJSON, async function (request, response) {
+// Atualizar admin por ID
+router.put('/:id', verifyJWT, bodyParserJSON, async function (request, response) {
     let contentType = request.headers['content-type']
     let id = request.params.id
     let admin = request.body
@@ -32,14 +50,16 @@ router.put('/:id', bodyParserJSON, async function (request, response) {
     response.json(result)
 })
 
-router.get('/', async function (request, response) {
+// Listar todos os admins
+router.get('/', verifyJWT, async function (request, response) {
     let result = await adminController.listarAdmins()
 
     response.status(result.status_code)
     response.json(result)
 })
 
-router.delete('/:id', async function (request, response) {
+// Excluir admin por ID
+router.delete('/:id', verifyJWT, async function (request, response) {
     let id = request.params.id
     let result = await adminController.excluirAdmin(id)
 
