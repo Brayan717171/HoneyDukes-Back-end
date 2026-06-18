@@ -9,7 +9,7 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const bodyParser = require('body-parser')
-const { verifyJWT } = require('../middleware/middlewareJWT.js')
+const { verifyJWT } = require('./middleware/middlewareJWT.js')
 
 const bodyParserJSON = bodyParser.json()
 
