@@ -9,6 +9,7 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const bodyParser = require('body-parser')
+const { verifyJWT } = require('../middleware/middlewareJWT.js')
 
 const bodyParserJSON = bodyParser.json()
 
@@ -22,19 +23,19 @@ app.use(cors(corsOptions))
 
 //----------------------------[END POINTS]-----------------------------
 const produtoRouter = require('./routes/produto.routes.js')
-app.use('/v1/senai/admin/produtos', cors(), produtoRouter)
+app.use('/v1/senai/admin/produtos', verifyJWT ,cors(), produtoRouter)
 
 const categoriaRouter = require('./routes/categoria.routes.js')
-app.use('/v1/senai/admin/categoria', cors(), categoriaRouter)
+app.use('/v1/senai/admin/categoria',verifyJWT , cors(), categoriaRouter)
 
 const saborRouter = require('./routes/sabor.routes.js')
-app.use('/v1/senai/admin/sabor', cors(), saborRouter)
+app.use('/v1/senai/admin/sabor',verifyJWT , cors(), saborRouter)
 
 const tamanhoRouter = require('./routes/tamanho.routes.js')
-app.use('/v1/senai/admin/tamanho', cors(), tamanhoRouter)
+app.use('/v1/senai/admin/tamanho',verifyJWT , cors(), tamanhoRouter)
 
 const tipoProdutoRouter = require('./routes/tipo_produto.js')
-app.use('/v1/senai/admin/tipo-produto', cors(), tipoProdutoRouter)
+app.use('/v1/senai/admin/tipo-produto',verifyJWT , cors(), tipoProdutoRouter)
 
 const adminRouter = require('./routes/admin.routes.js')
 app.use('/v1/senai/admin/admin', cors(), adminRouter)
