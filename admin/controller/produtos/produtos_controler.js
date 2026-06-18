@@ -28,18 +28,8 @@ const inserirNovoProduto = async function (produto, contentType) {
                 if (result) { //201
 
                     produto.id = result
-                    console.log(result)
-                    //Manipulação de dados para inserir as categorias do filme 
-                    for(categoria of produto.categoria){
-                        let produtoCategoria = {"id_produto":produto.id,
-                                                "id_categoria":categoria.id
-                        }
-                        let resultInsertCategoria = await controller_produtoCategoria.inserirNovoProdutoCategoria(produtoCategoria)
-                        console.log(resultInsertCategoria)
-                        if(resultInsertCategoria.status){
-                            return message.SUCCESS_CREATED_WARNING // 201 com alerta de dados não inseridos 
-                        }
-                    }
+
+
 
                     message.DEFAULT_MESSAGE.status = message.SUCCESS_CREATED_ITEM.status;
                     message.DEFAULT_MESSAGE.status_code = message.SUCCESS_CREATED_ITEM.status_code;
@@ -47,6 +37,7 @@ const inserirNovoProduto = async function (produto, contentType) {
                     message.DEFAULT_MESSAGE.response = produto
                 } else {
                     return message.ERROR_INTERNAL_SEVER_MODEL //500
+
                 }
                 return message.DEFAULT_MESSAGE //200
             }
