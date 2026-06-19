@@ -43,22 +43,41 @@ const insertProduto = async function (produto) {
         return false
     }
 }
-
-// ALTERADO: Adicionado INNER JOIN para trazer a coluna 'preco' da tbl_tamanho
 const selectAllProduto = async function() {
     try {
-        let sql = `SELECT tbl_produto.*, tbl_tamanho.preco 
-                   FROM tbl_produto 
-                   INNER JOIN tbl_tamanho ON tbl_produto.id_tamanho = tbl_tamanho.id
-                   ORDER BY tbl_produto.id DESC`
-        
-        let result = await knexConex.raw(sql)
+        // 1. Busca os produtos com tamanho e tipo
+        let sqlProdutos = `
+            SELECT 
+                tbl_produto.*,
+                tbl_tamanho.tamanho,
+                tbl_tamanho.medida,
+                tbl_tamanho.preco,
+                tbl_tipo_produto.tipo
+            FROM tbl_produto 
+            INNER JOIN tbl_tamanho ON tbl_produto.id_tamanho = tbl_tamanho.id
+            INNER JOIN tbl_tipo_produto ON tbl_produto.id_tipo_produto = tbl_tipo_produto.id
+            ORDER BY tbl_produto.id DESC
+        `
+        let [produtos] = await knexConex.raw(sqlProdutos)
 
-        if(Array.isArray(result)){
-            return result[0]
-        }else{
-            return false
+        if (!Array.isArray(produtos) || produtos.length === 0) return []
+
+        // 2. Para cada produto, busca as categorias na tabela intermediária
+        
+        for (const produto of produtos) {
+            let sqlCategorias = `
+                SELECT tbl_categoria.id, tbl_categoria.nome, tbl_categoria.descricao
+                FROM tbl_categoria
+                INNER JOIN tbl_produto_categoria 
+                    ON tbl_categoria.id = tbl_produto_categoria.id_categoria
+                WHERE tbl_produto_categoria.id_produto = ${produto.id}
+            `
+            let [categorias] = await knexConex.raw(sqlCategorias)
+            produto.categoria = categorias || []
         }
+
+        return produtos
+
     } catch (error) {
         console.log(error)
         return false
