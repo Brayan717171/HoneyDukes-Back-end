@@ -81,6 +81,25 @@ const selectAllAdmin = async function () {
     }
 }
 
+const selectAuthByPassword = async function (email, senha) {
+    try {
+        let sql = `SELECT id, email FROM tbl_admin 
+                   WHERE email = '${email}' 
+                   AND senha = '${senha}';`
+
+        let result = await knexConex.raw(sql)
+
+        if (Array.isArray(result) && result[0].length > 0) {
+            return result[0]
+        } else {
+            return false
+        }
+    } catch (error) {
+        console.log(error)
+        return false
+    }
+}
+
 const deleteAdmin = async function (id) {
     try {
         let sql = `DELETE FROM tbl_admin WHERE id = ${id};`
@@ -102,5 +121,6 @@ module.exports = {
     updateAdmin,
     selectByIdAdmin,
     selectAllAdmin,
+    selectAuthByPassword,
     deleteAdmin
 }

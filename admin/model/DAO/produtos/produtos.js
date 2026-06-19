@@ -1,8 +1,8 @@
 /************************************************************************************
- * Objetivo: Arquivo responsável pelo CRUD no Banco de dados MySQL na tabela Filme
+ * Objetivo: Arquivo responsável pelo CRUD no Banco de dados MySQL na tabela Produto
  * Data 15/04/2026
  * Autor : Maxwillian
- * Versão :1.0
+ * Versão :1.1 (Atualizado com INNER JOIN para trazer preço dinâmico)
 **************************************************************************************/
 
 const knex = require('knex')
@@ -10,7 +10,6 @@ const knexConfig = require('../../database_config_knex/knexFile.js')
 const knexConex = knex(knexConfig.development)
 
 const insertProduto = async function (produto) {
-
     try {
         let sql = `insert into tbl_produto (
     nome,
@@ -23,20 +22,19 @@ const insertProduto = async function (produto) {
     id_tipo_produto
         )values(
          '${produto.nome}',
-	     '${produto.descricao}',
-	      ${produto.quantidade_estoque},
-	     '${produto.imagem_url}',
-	      ${produto.unidade_produto},
-	      ${produto.quantidade_sabores},
-	      ${produto.id_tamanho},
-	      ${produto.id_tipo_produto}
-           )`
+         '${produto.descricao}',
+          ${produto.quantidade_estoque},
+         '${produto.imagem_url}',
+          ${produto.unidade_produto},
+          ${produto.quantidade_sabores},
+          ${produto.id_tamanho},
+          ${produto.id_tipo_produto}
+            )`
 
         let result = await knexConex.raw(sql)
         if (result) {
             return result[0].insertId
         } else {
-            console.log()
             return false
         }
 
@@ -46,28 +44,44 @@ const insertProduto = async function (produto) {
     }
 }
 
+// ALTERADO: Adicionado INNER JOIN para trazer a coluna 'preco' da tbl_tamanho
 const selectAllProduto = async function() {
-    let sql = `select * from tbl_produto`
-    let result = await knexConex.raw(sql)
-
-    if(Array.isArray(result)){
-        return result[0]
-    }else{
-        return false
-    }
-}
-
-const selectByIdProduto = async function (id){
     try {
-        let sql = `select * from tbl_produto where id= ${id}`
+        let sql = `SELECT tbl_produto.*, tbl_tamanho.preco 
+                   FROM tbl_produto 
+                   INNER JOIN tbl_tamanho ON tbl_produto.id_tamanho = tbl_tamanho.id
+                   ORDER BY tbl_produto.id DESC`
+        
         let result = await knexConex.raw(sql)
 
         if(Array.isArray(result)){
-            return result [0]
+            return result[0]
         }else{
             return false
         }
     } catch (error) {
+        console.log(error)
+        return false
+    }
+}
+
+// ALTERADO: Adicionado INNER JOIN para também trazer o preço correto na busca por ID único
+const selectByIdProduto = async function (id){
+    try {
+        let sql = `SELECT tbl_produto.*, tbl_tamanho.preco 
+                   FROM tbl_produto 
+                   INNER JOIN tbl_tamanho ON tbl_produto.id_tamanho = tbl_tamanho.id
+                   WHERE tbl_produto.id = ${id}`
+                   
+        let result = await knexConex.raw(sql)
+
+        if(Array.isArray(result)){
+            return result[0]
+        }else{
+            return false
+        }
+    } catch (error) {
+        console.log(error)
         return false
     }
 }

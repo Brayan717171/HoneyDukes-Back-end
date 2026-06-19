@@ -1,5 +1,58 @@
 const configMessages = require('../modulo/configMessages.js')
 const adminDAO = require('../../model/DAO/admin/admin.js')
+const jwt = require('../../middleware/middlewareJWT.js')
+
+const autenticarAdmin = async function (admin, contentType) {
+    let message = JSON.parse(JSON.stringify(configMessages))
+
+    try {
+        if (String(contentType).toUpperCase() == 'APPLICATION/JSON'.toUpperCase()) {
+            
+            if (admin.email == undefined || admin.email == null || admin.email == '') {
+                message.ERROR_BAD_REQUEST.field = '[EMAIL] INVÁLIDO'
+                return message.ERROR_BAD_REQUEST
+            } else if (admin.senha == undefined || admin.senha == null || admin.senha == '') {
+                message.ERROR_BAD_REQUEST.field = '[SENHA] INVÁLIDA'
+                return message.ERROR_BAD_REQUEST
+            }
+
+        // Busca no banco um administrador com o email e senha informados
+        let dadosAdmin = await adminDAO.selectAuthByPassword(admin.email, admin.senha)
+
+        // Verifica se encontrou algum administrador
+        if (dadosAdmin && dadosAdmin.length > 0) {
+            
+            // Gera um token JWT usando o id do administrador encontrado
+            let tokenAdmin = await jwt.createJWT(dadosAdmin[0].id)
+            
+            console.log('Token gerado:', tokenAdmin)
+
+            // Define o status de sucesso na mensagem de resposta
+            message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
+            message.DEFAULT_MESSAGE.status_code = message.SUCCESS_RESPONSE.status_code
+
+            // Adiciona o id do administrador na resposta
+            message.DEFAULT_MESSAGE.response.id = dadosAdmin[0].id
+            
+            // Adiciona o email do administrador na resposta
+            message.DEFAULT_MESSAGE.response.email = dadosAdmin[0].email
+            
+            // Adiciona o token JWT gerado na resposta
+            message.DEFAULT_MESSAGE.response.token = tokenAdmin
+
+            // Retorna a resposta com sucesso e os dados do administrador autenticado
+            return message.DEFAULT_MESSAGE // 200
+        } else {
+                return message.ERROR_NOT_FOUND // 404
+            }
+        } else {
+            return message.ERROR_CONTENT_TYPE // 415
+        }
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_CONTROLER // 500
+    }
+}
 
 const inserirNovoAdmin = async function (admin, contentType) {
     let message = JSON.parse(JSON.stringify(configMessages))
@@ -164,6 +217,7 @@ const excluirAdmin = async function (id) {
 }
 
 module.exports = {
+    autenticarAdmin,
     inserirNovoAdmin,
     buscarAdmin,
     atualizarAdmin,
