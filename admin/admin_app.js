@@ -14,10 +14,9 @@ const { verifyJWT } = require('./middleware/middlewareJWT.js')
 const bodyParserJSON = bodyParser.json()
 
 const corsOptions = {
-    origin: ["*"],
-    methods: "GET, POST, PUT, DELETE, OPTIONS",
-   
-    allowedHeaders: ["Content-Type", "Authorization"],
+    origin: "*",
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "x-access-token"],
 }
 app.use(cors(corsOptions))
 

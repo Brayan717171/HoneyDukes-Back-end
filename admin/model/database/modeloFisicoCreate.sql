@@ -128,13 +128,9 @@ insert into tbl_sabor (id, nome) values
 -- tbl_admin
 -- =========================
 insert into tbl_admin (id, nome, email, senha, data_cadastro) values
-(1, 'admin principal', 'admin@honeydukes.com', '123456', '2026-06-01 09:00:00');
+(1, 'admin principal', 'honetdukes@gmail.com', 'honeyDukes123', '2026-06-01 09:00:00');
 
 
-UPDATE tbl_admin 
-SET email = 'honetdukes@gmail.com', 
-    senha = 'honeyDukes123' 
-WHERE id = 1;
 -- =========================
 -- tbl_produto
 -- =========================
