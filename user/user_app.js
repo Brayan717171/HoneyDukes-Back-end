@@ -26,7 +26,7 @@ const produtoRouter = require('./routes/produto.routes.js')
 app.use('/v1/senai/produtos', cors(), produtoRouter)
 
 //-----------------------------------------------------------
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.USER_API_PORT;
 app.listen(PORT, function(){
-    console.log("API FUNCIONANDO E AGUARDANDO NOVAS REQUISIÇÕES ...");
+    console.log(`API DE USER FUNCIONANDO EM http://localhost:${PORT} E AGUARDANDO NOVAS REQUISIÇÕES...`);
 });

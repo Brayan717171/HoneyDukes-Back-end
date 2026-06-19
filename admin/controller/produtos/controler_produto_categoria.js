@@ -94,7 +94,7 @@ const buscarCategoriasByIdProduto = async function (idProduto) {
             message.ERROR_BAD_REQUEST.field = '[ID_PRODUTO] Inválido'
             return message.ERROR_BAD_REQUEST
         } else {
-            let result = await ProdutoCategoriaDAO.selectCategoriaByIdFilme(idProduto)
+            let result = await ProdutoCategoriaDAO.selectCategoriaByIdProduto(idProduto)
 
             if (result) {
                 message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status

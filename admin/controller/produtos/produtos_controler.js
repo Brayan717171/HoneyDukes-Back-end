@@ -13,6 +13,7 @@ const { default: knex } = require('knex')
 const controller_tamanho = require('../tamanho/controller_tamanho.js')
 const controler_tipoProduto = require('../tipo_produto/tipo_produto.js')
 const controller_produtoCategoria = require('./controler_produto_categoria.js')
+const controller_produtoSabor = require('./controler_produto_sabor.js')
 
 const inserirNovoProduto = async function (produto, contentType) {
     let message = JSON.parse(JSON.stringify(configMessages))
@@ -119,6 +120,17 @@ const buscarProduto = async function (id) {
                     if (resultTipo.status) {
                         produto.tipo_produto = resultTipo.response.tipoProduto
                         delete produto.id_tipo_produto
+                    }
+
+                    let resultSabor = await controller_produtoSabor.buscarSaboresByIdProduto(produto.id)
+                    if (resultTipo.status) {
+                        produto.sabores = resultSabor.response.produto_sabor
+                    }
+
+                    let resultCategorias = await controller_produtoCategoria.buscarCategoriasByIdProduto(produto.id)
+                    console.log(resultCategorias)
+                    if (resultCategorias.status) {
+                        produto.categorias = resultCategorias.response.produto_categoria
                     }
                 }
 

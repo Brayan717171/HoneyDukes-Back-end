@@ -1,6 +1,22 @@
 {
+  "scripts": {
+    "dev:admin": "env-cmd node --watch admin/admin_app.js",
+    "dev:user": "env-cmd node --watch user/user_app.js",
+    "dev:front-end": "http-server pages -p=9090",
+    "env:set": "node scripts/clone-env.js",
+    "postinstall": "npm --prefix ./admin install && npm --prefix ./user install"
+  },
+  "workspaces": [
+    "admin/*",
+    "user/*"
+  ],
   "dependencies": {
     "knex": "^3.2.10",
     "mysql2": "^3.22.5"
+  },
+  "devDependencies": {
+    "env-cmd": "^11.0.0",
+    "http-server": "^14.1.1",
+    "readline-sync": "^1.4.10"
   }
 }

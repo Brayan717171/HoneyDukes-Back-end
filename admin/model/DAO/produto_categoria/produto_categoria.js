@@ -1,12 +1,12 @@
 /************************************************************************************
- * Objetivo: Arquivo responsável pelo CRUD no Banco de dados MySQL na tabela Filme
+ * Objetivo: Arquivo responsável pelo CRUD no Banco de dados MySQL na tabela produto
  * Data 15/04/2026
  * Autor : Maxwillian
  * Versão :1.0
 **************************************************************************************/
 
 const knex = require('knex')
-const knexConfig = require('../../database_config_knex/knexFile.js')
+const knexConfig = require('../../../../shared/db/adapters/knex.js')
 const knexConex = knex(knexConfig.development)
 
 const insertProdutoCategoria = async function (produtoCategoria) {
@@ -81,7 +81,7 @@ const selectProdutosByIdCategoria = async function (idCategoria) {
     }
 }
 
-const selectCategoriaByIdFilme = async function (idProduto) {
+const selectCategoriaByIdProduto = async function (idProduto) {
     try {
         let sql = `SELECT tbl_categoria.*
         FROM tbl_categoria
@@ -139,7 +139,7 @@ module.exports = {
     selectAllProdutoCategoria,
     selectByIdProdutoCategoria,
     selectProdutosByIdCategoria,
-    selectCategoriaByIdFilme,
+    selectCategoriaByIdProduto,
     deleteProdutoCategoria,
     deleteCategoriasByIDProduto
 }

@@ -6,7 +6,7 @@
 **************************************************************************************/
 
 const knex = require('knex')
-const knexConfig = require('../database_config_knex/knexFile.js')
+const knexConfig = require('../../../shared/db/adapters/knex.js')
 const knexConex = knex(knexConfig.development)
 
 
